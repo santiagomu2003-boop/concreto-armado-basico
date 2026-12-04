@@ -126,8 +126,9 @@ label.f>span[title],.kpi span[title]{cursor:help}
 .why{margin-top:6px;font-size:13.5px;color:var(--mute)}.why summary{cursor:pointer;color:var(--cob);font-weight:600;font-size:13px;width:max-content}
 .warns{border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--bg));border-radius:10px;padding:10px 14px}.warns h3{margin:0 0 4px;font-size:14px;color:var(--warn)}.warns ul{margin:0;padding-left:18px}.warns li{margin:2px 0}
 .hist{border:1px solid var(--cob);color:var(--cob);background:var(--bg);border-radius:8px;padding:8px;font:600 13px Inter,sans-serif;max-width:12em;min-height:40px}
-.libbox{max-width:760px;max-height:88vh;grid-template-rows:auto auto minmax(0,1fr) auto}.liblist{overflow:auto;display:grid;gap:12px}.libg h3{margin:0 0 6px;font-size:15px;color:var(--cob)}
-.libi{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:9px 11px;margin:0 0 6px;font:14px Inter,sans-serif;cursor:pointer}.libi:hover{border-color:var(--cob)}
+.libbox{max-width:760px;max-height:88vh;grid-template-rows:auto auto auto minmax(0,1fr) auto}.liblist{overflow:auto;display:grid;gap:12px}.libg h3{margin:0 0 6px;font-size:15px;color:var(--cob)}
+.librow{display:flex;gap:6px;align-items:stretch;margin:0 0 6px}.librow .libi{margin:0;flex:1}.libx[title]{text-decoration:none}.libx{flex:0 0 auto;font-size:16px;line-height:1;padding:0 12px}.libask{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--bad);white-space:nowrap}.mini.danger{border-color:var(--bad);color:var(--bad)}.librow.asking .libi{border-color:var(--bad)}
+.tag.main{background:color-mix(in srgb,var(--cob) 14%,var(--bg));color:var(--cob)}.libi{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:9px 11px;margin:0 0 6px;font:14px Inter,sans-serif;cursor:pointer}.libi:hover{border-color:var(--cob)}
 #libQ,#share textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink);font:13px ui-monospace,monospace;box-sizing:border-box}
 #share .helpbox{max-height:90vh;overflow:auto}
 .model{border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
@@ -165,13 +166,13 @@ footer{padding-block:20px 36px;border-top:1px solid var(--line);color:var(--mute
       <div class="hseg" id="gTheme" aria-label="Tema"><button data-v="auto" aria-pressed="true">Auto</button><button data-v="light" aria-pressed="false">Claro</button><button data-v="dark" aria-pressed="false">Oscuro</button></div>
       <label class="hchk"><input type="checkbox" id="gSliders" checked> Deslizadores</label>
       <label class="hchk"><input type="checkbox" id="gExam"> Modo examen</label>
-      <button class="hbtn" id="gLib">Biblioteca de ejercicios</button><button class="hbtn" id="gHelp" aria-label="Atajos de teclado">Atajos ?</button><button class="hbtn" id="gInstall" hidden>Instalar app</button>
+      <button class="hbtn" id="gLib">Biblioteca de Diseños</button><button class="hbtn" id="gHelp" aria-label="Atajos de teclado">Atajos ?</button><button class="hbtn" id="gInstall" hidden>Instalar app</button>
     </div>
     <nav id="tabs" role="tablist"></nav>
   </div>
 </header>
 <main class="wrap" id="main"></main>
-<div id="lib" class="help" hidden><div class="helpbox libbox"><h2>Biblioteca de ejercicios del curso</h2><input id="libQ" type="search" placeholder="Buscar: examen 2, columna, voladizo…" aria-label="Buscar ejercicio"><div id="libList" class="liblist"></div><button class="pdf" id="libClose">Cerrar</button></div></div>
+<div id="lib" class="help" hidden><div class="helpbox libbox"><h2>Biblioteca de Diseños</h2><p class="note" style="margin:0">Tus diseños guardados y los ejemplos del curso. Con × puedes eliminar un registro.</p><input id="libQ" type="search" placeholder="Buscar: examen 2, columna, voladizo…" aria-label="Buscar diseño"><div id="libList" class="liblist"></div><button class="pdf" id="libClose">Cerrar</button></div></div>
 <div id="share" class="help" hidden><div class="helpbox"><h2>Compartir este ejercicio</h2>
 <p class="note" style="margin:0">El código guarda todos los datos de la pestaña. Tu compañero lo pega en "Cargar un código" y ve el mismo ejercicio.</p>
 <label class="f"><span>Código</span><textarea id="shCode" rows="3" readonly></textarea></label><button class="mini" data-copy="shCode">Copiar código</button>
@@ -2831,21 +2832,45 @@ document.addEventListener('keydown', e => {
 // restaurar los últimos datos de cada módulo
 MODS.forEach(m => { if (m === M9) return; const o = LS.get('rc-last-' + m.id, null); if (o && restore(m, o)) setv('pre-' + m.id, ''); });
 // en móvil los datos van primero y la solución paso a paso al final (los datos se pueden plegar con su botón)
-/* ---------- Biblioteca de ejercicios ---------- */
+/* ---------- Biblioteca de Diseños ---------- */
 const TOPIC = { res: 'Flexión (resistencia)', elas: 'Flexión (método elástico)', cor: 'Diseño de vigas y cortante', corte: 'Despiece', des: 'Longitud de desarrollo', def: 'Deflexiones', losa: 'Losas', col: 'Columnas' };
+const libHidden = () => LS.get('rc-lib-hidden', []);
+function presetOptions(m) { const sel = document.getElementById('pre-' + m.id); if (!sel) return; const cur = sel.value, hid = libHidden(); sel.innerHTML = `<option value="">Ejemplos del curso…</option>` + Object.keys(m.presets).filter(k => !hid.includes(m.id + '|' + k)).map(k => `<option>${esc(k)}</option>`).join(''); sel.value = cur; }
+let libAsk = null; // registro con la confirmación abierta
 function libRender(q = '') {
-  const qq = q.trim().toLowerCase();
-  const groups = MODS.filter(m => Object.keys(m.presets).length).map(m => {
-    const items = Object.keys(m.presets).filter(k => !qq || (k + ' ' + TOPIC[m.id]).toLowerCase().includes(qq));
-    if (!items.length) return '';
-    return `<div class="libg"><h3>${esc(TOPIC[m.id] || m.name)}</h3>${items.map(k => { const src = /^Examen/.test(k) ? 'exam' : /^Ej/.test(k) ? 'ej' : 'otro'; return `<button class="libi" data-lib="${m.id}" data-k="${esc(k)}"><span class="tag ${src === 'exam' ? 'bad' : src === 'ej' ? 'ok' : 'w'}">${src === 'exam' ? 'Examen' : src === 'ej' ? 'Apuntes' : 'Ejemplo'}</span> ${esc(k.replace(/^(Examen \d+|Ejemplo [\d.]+|Ejercicio [\d.]+|Ejemplo tipo [\d.]+)\s*·\s*/, '$1 · '))}</button>`; }).join('')}</div>`;
+  const qq = q.trim().toLowerCase(), hid = libHidden();
+  const row = (m, kind, k, label, tag) => { const key = `${kind}|${m.id}|${k}`; const ask = libAsk === key;
+    return `<div class="librow${ask ? ' asking' : ''}"><button class="libi" data-lib="${m.id}" data-kind="${kind}" data-k="${esc(k)}">${tag} ${esc(label)}</button>${ask ? `<span class="libask">¿Eliminar? <button class="mini danger" data-libdel="${esc(key)}">Eliminar</button><button class="mini" data-libno>Cancelar</button></span>` : `<button class="mini libx" data-libask="${esc(key)}" aria-label="Eliminar ${esc(label)}" title="Eliminar de la biblioteca">×</button>`}</div>`; };
+  const groups = MODS.filter(m => m !== M9).map(m => {
+    const mine = Object.keys(LS.get('rc-saves-' + m.id, {})).filter(k => !qq || (k + ' ' + TOPIC[m.id]).toLowerCase().includes(qq));
+    const items = Object.keys(m.presets).filter(k => !hid.includes(m.id + '|' + k) && (!qq || (k + ' ' + TOPIC[m.id]).toLowerCase().includes(qq)));
+    if (!items.length && !mine.length) return '';
+    return `<div class="libg"><h3>${esc(TOPIC[m.id] || m.name)}</h3>${mine.map(k => row(m, 'mine', k, k, '<span class="tag main">Mío</span>')).join('')}${items.map(k => { const src = /^Examen/.test(k) ? 'exam' : /^Ej/.test(k) ? 'ej' : 'otro'; return row(m, 'pre', k, k, `<span class="tag ${src === 'exam' ? 'bad' : src === 'ej' ? 'ok' : 'w'}">${src === 'exam' ? 'Examen' : src === 'ej' ? 'Apuntes' : 'Ejemplo'}</span>`); }).join('')}</div>`;
   }).join('');
-  $('#libList').innerHTML = groups || '<p class="note">No hay ejercicios con ese texto.</p>';
+  const nh = hid.length;
+  $('#libList').innerHTML = (groups || '<p class="note">No hay diseños con ese texto.</p>') + (nh ? `<p class="note" style="margin:0">${nh} ejemplo${nh > 1 ? 's' : ''} del curso oculto${nh > 1 ? 's' : ''}. <button class="mini" data-librestore>Restaurar</button></p>` : '');
 }
-$('#gLib').addEventListener('click', () => { $('#lib').hidden = false; libRender($('#libQ').value); $('#libQ').focus(); });
+$('#gLib').addEventListener('click', () => { libAsk = null; $('#lib').hidden = false; libRender($('#libQ').value); $('#libQ').focus(); });
 $('#libClose').addEventListener('click', () => $('#lib').hidden = true);
-$('#lib').addEventListener('click', e => { if (e.target.id === 'lib') $('#lib').hidden = true; const b = e.target.closest('[data-lib]'); if (!b) return; const m = MODS.find(x => x.id === b.dataset.lib); applyPreset(m, m.presets[b.dataset.k]); setv('pre-' + m.id, b.dataset.k); $('#lib').hidden = true; show(MODS.indexOf(m)); histPush(m, true); window.scrollTo(0, 0); });
-$('#libQ').addEventListener('input', e => libRender(e.target.value));
+$('#lib').addEventListener('click', e => {
+  if (e.target.id === 'lib') { $('#lib').hidden = true; return; }
+  const a = e.target.closest('[data-libask]'); if (a) { libAsk = a.dataset.libask; libRender($('#libQ').value); return; }
+  if (e.target.closest('[data-libno]')) { libAsk = null; libRender($('#libQ').value); return; }
+  if (e.target.closest('[data-librestore]')) { LS.set('rc-lib-hidden', []); MODS.forEach(presetOptions); libRender($('#libQ').value); return; }
+  const d = e.target.closest('[data-libdel]'); if (d) {
+    const [kind, id, ...rest] = d.dataset.libdel.split('|'); const k = rest.join('|'); const m = MODS.find(x => x.id === id);
+    if (kind === 'mine') { const all = LS.get('rc-saves-' + id, {}); delete all[k]; LS.set('rc-saves-' + id, all); fillSaves(id); }
+    else { const h = libHidden(); if (!h.includes(id + '|' + k)) h.push(id + '|' + k); LS.set('rc-lib-hidden', h); presetOptions(m); }
+    libAsk = null; libRender($('#libQ').value); return;
+  }
+  const b = e.target.closest('[data-lib]'); if (!b) return; const m = MODS.find(x => x.id === b.dataset.lib);
+  if (b.dataset.kind === 'mine') { const o = LS.get('rc-saves-' + m.id, {})[b.dataset.k]; if (!o) return; restore(m, o); setv('pre-' + m.id, ''); setv('sv-' + m.id, b.dataset.k); }
+  else { applyPreset(m, m.presets[b.dataset.k]); setv('pre-' + m.id, b.dataset.k); }
+  $('#lib').hidden = true; show(MODS.indexOf(m)); histPush(m, true); window.scrollTo(0, 0);
+});
+$('#libQ').addEventListener('input', e => { libAsk = null; libRender(e.target.value); });
+MODS.forEach(m => { if (libHidden().length) presetOptions(m); });
+
 
 /* ---------- ¿Por qué? en cada paso ---------- */
 const WHY = [
