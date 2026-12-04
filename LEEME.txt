@@ -1,0 +1,18 @@
+Concreto Armado Básico - versión instalable (PWA)
+
+Esta carpeta es la app completa. Funciona sin internet una vez abierta la primera vez.
+Para poder instalarla hay que publicarla en una dirección https (los navegadores no instalan apps desde archivos locales).
+
+Opción más fácil (gratis, 2 minutos): Netlify Drop
+ 1. Entra a https://app.netlify.com/drop y crea una cuenta gratis.
+ 2. Arrastra ESTA CARPETA completa (no el .zip) a la página.
+ 3. Netlify te da una dirección https://algo.netlify.app : esa es tu app.
+
+Otra opción: GitHub Pages (repositorio público) o cualquier hosting con https.
+
+Instalar:
+ - PC (Chrome o Edge): abre la dirección y pulsa el botón "Instalar app" de la cabecera, o el ícono de instalar en la barra de direcciones.
+ - Android (Chrome): menú ⋮ → "Instalar aplicación" o "Agregar a la pantalla principal".
+ - iPhone/iPad (Safari): botón Compartir → "Agregar a inicio".
+Después de abrirla una vez con conexión, funciona sin internet (incluidos el visor 3D, el PDF y el DXF).
+Para actualizar: vuelve a subir la carpeta nueva al mismo sitio; la app se actualiza sola la próxima vez que abra con conexión.
